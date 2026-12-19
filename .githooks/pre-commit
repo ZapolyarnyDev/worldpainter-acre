@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+snapshot=$(mktemp -d)
+trap 'rm -rf "$snapshot"' EXIT
+git checkout-index --all --prefix="$snapshot/"
+
+if ! (cd "$snapshot" && sh ./gradlew --quiet spotlessCheck); then
+    echo "Spotless check failed. Run ./gradlew spotlessApply and stage the fixes." >&2
+    exit 1
+fi
