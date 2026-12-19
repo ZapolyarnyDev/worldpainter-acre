@@ -1,0 +1,26 @@
+[versions]
+worldpainter = "2.27.1"
+slf4j = "1.7.36"
+annotations = "26.0.2"
+lombok = "1.18.42"
+gson = "2.13.2"
+picocli = "4.7.7"
+junit = "5.14.1"
+spotless = "8.6.0"
+googleJavaFormat = "1.22.0"
+ktfmt = "0.54"
+
+[libraries]
+worldpainter-core = { module = "org.pepsoft.worldpainter:WPCore", version.ref = "worldpainter" }
+worldpainter-gui = { module = "org.pepsoft.worldpainter:WPGUI", version.ref = "worldpainter" }
+slf4j = { module = "org.slf4j:slf4j-api", version.ref = "slf4j" }
+annotations = { module = "org.jetbrains:annotations", version.ref = "annotations" }
+lombok = { module = "org.projectlombok:lombok", version.ref = "lombok" }
+gson = { module = "com.google.code.gson:gson", version.ref = "gson" }
+picocli = { module = "info.picocli:picocli", version.ref = "picocli" }
+junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
+junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
+junit-launcher = { module = "org.junit.platform:junit-platform-launcher" }
+
+[plugins]
+spotless = { id = "com.diffplug.spotless", version.ref = "spotless" }

@@ -1,52 +1,52 @@
 plugins {
-    java
-    id("com.diffplug.spotless") version "8.6.0"
+    base
+    alias(libs.plugins.spotless)
 }
 
-group = "io.github.zapolyarnydev"
+val catalog = libs
 
-version = "1.0.0-SNAPSHOT"
+allprojects {
+    group = "io.github.zapolyarnydev"
+    version = "1.0.0-SNAPSHOT"
 
-java { toolchain { languageVersion = JavaLanguageVersion.of(17) } }
+    apply(plugin = "com.diffplug.spotless")
 
-repositories { mavenCentral() }
-
-dependencies {
-    val worldPainter = "2.27.1"
-    val lombok = "org.projectlombok:lombok:1.18.42"
-
-    compileOnly("org.pepsoft.worldpainter:WPCore:$worldPainter")
-    compileOnly("org.pepsoft.worldpainter:WPGUI:$worldPainter") { isTransitive = false }
-    compileOnly("org.slf4j:slf4j-api:1.7.36")
-    compileOnly("org.jetbrains:annotations:26.0.2")
-    compileOnly(lombok)
-    annotationProcessor(lombok)
-
-    implementation("com.google.code.gson:gson:2.13.2")
-    implementation("info.picocli:picocli:4.7.7")
-
-    testImplementation("org.pepsoft.worldpainter:WPCore:$worldPainter")
-    testCompileOnly(lombok)
-    testAnnotationProcessor(lombok)
-    testImplementation(platform("org.junit:junit-bom:5.14.1"))
-    testImplementation("org.junit.jupiter:junit-jupiter")
-    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
-}
-
-tasks.withType<JavaCompile>().configureEach {
-    options.encoding = "UTF-8"
-    options.release = 17
-}
-
-tasks.test { useJUnitPlatform() }
-
-spotless {
-    java {
-        googleJavaFormat("1.22.0").aosp()
-        removeUnusedImports()
+    spotless {
+        kotlinGradle {
+            target("*.gradle.kts")
+            ktfmt(catalog.versions.ktfmt.get()).kotlinlangStyle()
+        }
     }
-    kotlinGradle {
-        target("*.gradle.kts")
-        ktfmt("0.54").kotlinlangStyle()
+
+    pluginManager.withPlugin("java") {
+        extensions.configure<JavaPluginExtension> {
+            toolchain.languageVersion = JavaLanguageVersion.of(17)
+        }
+
+        dependencies {
+            "compileOnly"(catalog.annotations)
+            "compileOnly"(catalog.lombok)
+            "annotationProcessor"(catalog.lombok)
+            "testCompileOnly"(catalog.annotations)
+            "testCompileOnly"(catalog.lombok)
+            "testAnnotationProcessor"(catalog.lombok)
+            "testImplementation"(platform(catalog.junit.bom))
+            "testImplementation"(catalog.junit.jupiter)
+            "testRuntimeOnly"(catalog.junit.launcher)
+        }
+
+        tasks.withType<JavaCompile>().configureEach {
+            options.encoding = "UTF-8"
+            options.release = 17
+        }
+
+        tasks.withType<Test>().configureEach { useJUnitPlatform() }
+
+        spotless {
+            java {
+                googleJavaFormat(catalog.versions.googleJavaFormat.get()).aosp()
+                removeUnusedImports()
+            }
+        }
     }
 }
