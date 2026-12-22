@@ -1,0 +1,53 @@
+name: Release wp-acre
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        type: boolean
+        description: Publish this existing vX.Y.Z tag to GitHub Releases and npm
+        default: false
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    uses: ./.github/workflows/verify.yml
+  publish:
+    needs: verify
+    if: inputs.publish && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: https://registry.npmjs.org
+      - name: Build versioned archives
+        run: |
+          [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          sh gradlew --no-daemon -PreleaseVersion="${GITHUB_REF_NAME#v}" build :wp-acre-distribution:installerTest :wp-acre-distribution:npmPack
+          cd wp-acre-distribution/build/distributions
+          sha256sum *.zip *.tar *.tgz > SHA256SUMS
+      - name: Publish tagged GitHub release
+        working-directory: wp-acre-distribution/build/distributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" --verify-tag --generate-notes *.tar *.zip *.tgz SHA256SUMS
+      - name: Publish npm package
+        working-directory: wp-acre-distribution/build/distributions
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish *.tgz --ignore-scripts --access public --provenance
