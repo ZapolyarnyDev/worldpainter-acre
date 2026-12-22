@@ -7,7 +7,7 @@ val catalog = libs
 
 allprojects {
     group = "io.github.zapolyarnydev"
-    version = "1.0.0-SNAPSHOT"
+    version = providers.gradleProperty("releaseVersion").getOrElse("1.0.0-SNAPSHOT")
 
     apply(plugin = "com.diffplug.spotless")
 

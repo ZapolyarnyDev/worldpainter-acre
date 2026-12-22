@@ -1,0 +1,10 @@
+{
+    "name": "wp-acre",
+    "version": "0.0.0-development",
+    "description": "Let your AI agents shape WorldPainter worlds through Java sessions.",
+    "type": "module",
+    "bin": { "wp-acre": "./index.mjs" },
+    "engines": { "node": ">=20" },
+    "repository": "github:ZapolyarnyDev/worldpainter-acre",
+    "files": ["*.mjs", "wp-acre.tar", "sha256"]
+}

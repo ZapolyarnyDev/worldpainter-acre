@@ -4,3 +4,6 @@ gradlew.bat text eol=crlf
 .githooks/* text eol=lf
 *.java text eol=lf
 *.gradle.kts text eol=lf
+*.mjs text eol=lf
+*.js text eol=lf
+*.yml text eol=lf
